@@ -28,6 +28,7 @@ Without them, add `--no-render`.
 .venv/bin/python models/name_plaque.py --name "Ms. Rivera" --subtitle "Room 12" --icon apple
 .venv/bin/python models/name_plaque.py --name "Sra. Hernández" --font titan --icon star --icon-side both --plate-color purple --letter-color yellow
 .venv/bin/python models/name_plaque.py --name "Mrs. Washington-|Rodriguez"   # "|" = two lines
+.venv/bin/python models/name_plaque.py --name "Mrs. Orozco" --font fredoka --icon heart --icon-pop 1.2 --plate-color red --letter-color white   # red heart with white outline (2 swaps)
 .venv/bin/python models/semi_truck.py
 .venv/bin/python models/semi_truck.py --side-text "WORLD'S BEST DAD"
 ```

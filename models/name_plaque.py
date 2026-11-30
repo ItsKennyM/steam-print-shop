@@ -68,6 +68,7 @@ def build(a):
     name = unary_union(stacked)
     nx0, ny0, nx1, ny1 = name.bounds
     line = [name]
+    icons_em = []
     if a.icon != "none":
         ih = cap * (1.15 if len(rows) == 1 else 1.7)
         ic = geom.ICONS[a.icon]()
@@ -78,7 +79,8 @@ def build(a):
         sides = ["left", "right"] if a.icon_side == "both" else [a.icon_side]
         for side in sides:
             cx = nx0 - gap - iw / 2 if side == "left" else nx1 + gap + iw / 2
-            line.append(affinity.translate(ic, cx, cy))
+            icons_em.append(affinity.translate(ic, cx, cy))
+            line.append(icons_em[-1])
     line_g = unary_union(line)
     lx0, ly0, lx1, ly1 = line_g.bounds
 
@@ -104,6 +106,8 @@ def build(a):
     # ---- scale to mm and center ---------------------------------------
     line_mm = affinity.scale(line_g, s, s, origin=(0, 0))
     line_mm = affinity.translate(line_mm, -(lx0 + lx1) / 2 * s, 0)
+    icons_mm = [affinity.translate(affinity.scale(ic, s, s, origin=(0, 0)), -(lx0 + lx1) / 2 * s, 0)
+                for ic in icons_em]
     pieces = [line_mm]
     if sub_g is not None:
         sub_mm = affinity.scale(sub_g, s, s, origin=(0, 0))
@@ -153,6 +157,15 @@ def build(a):
     back_m = geom.manifold_to_mesh(back)
     letters_m = geom.manifold_to_mesh(letters)
 
+    # optional "pop" tier: a smaller copy of the icon raised on top of it, so a
+    # second filament swap gives the icon a colored center with an outline
+    pop_m = None
+    if a.icon_pop > 0 and icons_mm:
+        inner = unary_union([ic.buffer(-a.icon_pop_inset, quad_segs=24) for ic in icons_mm])
+        if not inner.is_empty:
+            pop = geom.extrude_chamfered(inner, printer.snap_to_layer(a.icon_pop), base_t + letter_h, chamfer=0.4)
+            pop_m = geom.manifold_to_mesh(pop)
+
     # ---- stand ---------------------------------------------------------
     H, D = a.stand_height, a.stand_depth
     L = min(tab_w + 2 * 16, bx1 - bx0)
@@ -180,10 +193,11 @@ def build(a):
         "plaque_mm": (bx1 - bx0, by1 - (y_flat - a.slot_depth), base_t + letter_h),
         "letter_cap_mm": cap * s,
         "color_change_z": base_t,
+        "second_change_z": base_t + letter_h if pop_m is not None else None,
         "stand_mm": (L, D, H),
         "warnings": warnings,
     }
-    return back_m, letters_m, stand_m, standing, info
+    return back_m, letters_m, pop_m, stand_m, standing, info
 
 
 def main(argv=None):
@@ -193,6 +207,10 @@ def main(argv=None):
     p.add_argument("--font", default="lilita", help=f"One of {list(text.FONTS)} or a .ttf path")
     p.add_argument("--icon", default="none", choices=["none", *geom.ICONS])
     p.add_argument("--icon-side", default="left", choices=["left", "right", "both"])
+    p.add_argument("--icon-pop", type=float, default=0,
+                   help="Raise the icon's center this many mm above the letters (e.g. 1.2) for a 3rd color / outlined look")
+    p.add_argument("--icon-pop-inset", type=float, default=2.0, help="Width of the icon outline, mm")
+    p.add_argument("--icon-pop-color", default=None, help="Color of the icon center (defaults to plate color)")
     p.add_argument("--shape", default="bubble", choices=["bubble", "rounded"])
     p.add_argument("--width", type=float, default=200, help="Plaque width in mm (max ~240 on the P2S)")
     p.add_argument("--max-letter-height", type=float, default=42, help="Cap height limit, mm")
@@ -217,36 +235,53 @@ def main(argv=None):
     stand_c = printer.color_hex(a.stand_color or a.plate_color)
     out = Path(a.out) if a.out else ROOT / "output" / f"{export.slug(a.name)}-name-plaque"
 
-    back_m, letters_m, stand_m, standing, info = build(a)
+    back_m, letters_m, pop_m, stand_m, standing, info = build(a)
+    pop_name = a.icon_pop_color or a.plate_color
+    pop_c = printer.color_hex(pop_name)
 
     plaque = export.Plate("plaque", [
         export.Part("backplate", back_m, plate_c, f"{a.plate_color} PLA"),
         export.Part("letters", letters_m, letter_c, f"{a.letter_color} PLA"),
     ])
+    if pop_m is not None:
+        plaque.parts.append(export.Part(f"{a.icon}-center", pop_m, pop_c, f"{pop_name} PLA"))
     stand = export.Plate("stand", [export.Part("stand", stand_m, stand_c, f"{(a.stand_color or a.plate_color)} PLA")])
 
     # preview (assembled, standing up) before files are re-centered
     pngs = []
     if not a.no_render:
         pngs = render.render(
-            [(standing(back_m), plate_c), (standing(letters_m), letter_c), (stand_m, stand_c)],
+            [(standing(back_m), plate_c), (standing(letters_m), letter_c), (stand_m, stand_c)]
+            + ([(standing(pop_m), pop_c)] if pop_m is not None else []),
             out / "preview", views=[("front", -72, 14), ("angle", -40, 22)])
 
     results = [export.save_plate(plaque, out, a.name), export.save_plate(stand, out, a.name)]
     cz = info["color_change_z"]
+    z2 = info["second_change_z"]
+    if z2 is None:
+        swap_text = (f"**No AMS (one manual swap):** open `plaque.stl`. Slice, go to Preview, drag the\n"
+                     f"layer slider to **{cz + printer.LAYER:.2f} mm** (the first layer of the letters), right-click\n"
+                     f"the **+** and pick *Add color change*. Start with {a.plate_color}; the P2S pauses\n"
+                     f"at that layer and you load {a.letter_color}.")
+        part_list = "`backplate` and `letters`"
+    else:
+        swap_text = (f"**No AMS (two manual swaps):** open `plaque.stl`, slice, and go to Preview.\n"
+                     f"Drag the layer slider to **{cz + printer.LAYER:.2f} mm**, right-click the **+**, *Add color change*.\n"
+                     f"Then drag to **{z2 + printer.LAYER:.2f} mm** and add a second color change.\n"
+                     f"Start with {a.plate_color}. At the first pause load {a.letter_color} (letters + {a.icon} outline);\n"
+                     f"at the second pause load {pop_name} (center of the {a.icon}).\n"
+                     f"Only want one swap? Skip the second one; the {a.icon} just comes out all {a.letter_color}.")
+        part_list = f"`backplate`, `letters` and `{a.icon}-center`"
     notes = f"""# Name plaque: {a.name}
 
 Font: {a.font} · Letters about {info['letter_cap_mm']:.0f} mm tall
 Plaque: {info['plaque_mm'][0]:.0f} x {info['plaque_mm'][1]:.0f} mm · Stand: {info['stand_mm'][0]:.0f} x {info['stand_mm'][1]:.0f} x {info['stand_mm'][2]:.0f} mm
 
 ## Print 1: plaque (prints flat, letters up, no supports)
-**No AMS (one manual swap):** open `plaque.stl`. Slice, go to Preview, drag the
-layer slider to **{cz + printer.LAYER:.2f} mm** (the first layer of the letters), right-click
-the **+** and pick *Add color change*. Start with {a.plate_color}; the P2S pauses
-at that layer and you load {a.letter_color}.
+{swap_text}
 
 **With AMS:** open `plaque__multicolor.3mf`. Answer **Yes** to "load as a single
-object with multiple parts". Then set the filament for `backplate` and `letters`.
+object with multiple parts". Then set the filament for {part_list}.
 
 Settings: 0.20 mm Standard, 2 walls, 15% infill, no supports. Textured PEI plate works well.
 Optional: turn on *Ironing* (top surfaces only) for super-smooth letter tops.
