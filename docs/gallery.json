@@ -1,0 +1,111 @@
+{
+  "site": {
+    "title": "STEAM Lab Print Shop",
+    "kicker": "K–8 STEAM Lab",
+    "subtitle": "Things we design and 3D print in our STEAM lab, for teachers, students, and lessons.",
+    "printer": "Bambu Lab P2S",
+    "about": "Every project here starts as a request from a teacher or student. We design it with code (Python + CadQuery), check a 3D preview, then print it, usually with no supports and using simple filament swaps for color.",
+    "repo_url": "https://github.com/itskennyM/steam-print-shop"
+  },
+  "entries": [
+    {
+      "id": "semi-truck",
+      "title": "Semi Truck & Trailer",
+      "date": "2026-11-30",
+      "category": "Gifts",
+      "made_for": "A student's gift for his trucker dad",
+      "summary": "A black long-nose semi with a white 53-foot trailer that really hooks up.",
+      "story": [
+        "A student asked for a semi truck to give his dad, who drives one for a living: black cab, white trailer. We designed it in code at about 1:75 scale, so the whole rig is about 30 cm long.",
+        "The trailer's kingpin drops into a working fifth wheel behind the cab, so it hooks and unhooks like the real thing. The ten wheels print separately and push on with printed axle pins.",
+        "Printing trick: the trailer prints upside down. The white box goes down first, then one filament swap switches to black for the undercarriage. That gives two colors with no supports and no AMS."
+      ],
+      "specs": {
+        "Size": "About 30 cm long, 6 cm tall",
+        "Scale": "About 1:75",
+        "Parts": "Tractor, trailer, 10 wheels",
+        "Filament": "Black + white PLA",
+        "Supports": "None",
+        "Color swaps": "1 (trailer)"
+      },
+      "tags": [
+        "vehicles",
+        "gift",
+        "multi-part",
+        "two-color"
+      ],
+      "status": "designed",
+      "images": [
+        {
+          "caption": "The finished rig, hooked up",
+          "kind": "render",
+          "src": "images/semi-truck/hero.jpg"
+        },
+        {
+          "caption": "Side view",
+          "kind": "render",
+          "src": "images/semi-truck/side.jpg"
+        },
+        {
+          "caption": "Rear doors, lock rods, and the bumper bar",
+          "kind": "render",
+          "src": "images/semi-truck/rear.jpg"
+        },
+        {
+          "caption": "Print 1: the cab stands on its flat bottom; wheels lie flat with pins up",
+          "kind": "render",
+          "src": "images/semi-truck/print-1.jpg"
+        },
+        {
+          "caption": "Print 2: the trailer prints upside down, white first, then black",
+          "kind": "render",
+          "src": "images/semi-truck/print-2.jpg"
+        }
+      ]
+    },
+    {
+      "id": "mrs-orozco-nameplate",
+      "title": "Mrs. Orozco's Nameplate",
+      "date": "2026-11-30",
+      "category": "Classroom",
+      "made_for": "A preschool classroom",
+      "summary": "A red-and-white desk nameplate that starts with a heart.",
+      "story": [
+        "Mrs. Orozco teaches preschool and loves hearts, so her nameplate starts with one. We used Fredoka, a soft, rounded font that fits a preschool room.",
+        "The plaque prints flat with the letters facing up, so it needs no supports. Two filament swaps turn just red and white into three layers: a red plate, white letters, and a red heart with a white outline.",
+        "It slides into a matching stand that leans it back slightly so it's easy to read from across the room."
+      ],
+      "specs": {
+        "Size": "20 cm wide",
+        "Font": "Fredoka",
+        "Filament": "Red + white PLA",
+        "Supports": "None",
+        "Color swaps": "2 (letters, then heart center)"
+      },
+      "tags": [
+        "nameplate",
+        "teacher",
+        "two-color",
+        "hearts"
+      ],
+      "status": "designed",
+      "images": [
+        {
+          "caption": "On its stand",
+          "kind": "render",
+          "src": "images/mrs-orozco-nameplate/front.jpg"
+        },
+        {
+          "caption": "Side angle: the letters and heart are raised",
+          "kind": "render",
+          "src": "images/mrs-orozco-nameplate/angle.jpg"
+        },
+        {
+          "caption": "How it prints: flat, letters up, red then white then red",
+          "kind": "render",
+          "src": "images/mrs-orozco-nameplate/print.jpg"
+        }
+      ]
+    }
+  ]
+}

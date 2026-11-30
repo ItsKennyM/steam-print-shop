@@ -8,3 +8,4 @@ fonttools
 brotli
 networkx
 lxml
+pillow

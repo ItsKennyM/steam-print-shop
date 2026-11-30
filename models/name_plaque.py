@@ -254,6 +254,9 @@ def main(argv=None):
             [(standing(back_m), plate_c), (standing(letters_m), letter_c), (stand_m, stand_c)]
             + ([(standing(pop_m), pop_c)] if pop_m is not None else []),
             out / "preview", views=[("front", -72, 14), ("angle", -40, 22)])
+        # how it sits on the build plate (letters up)
+        pngs += render.render([(p.mesh, p.color) for p in plaque.parts], out / "plate",
+                              views=[("bed", -75, 50)], size=(1400, 900))
 
     results = [export.save_plate(plaque, out, a.name), export.save_plate(stand, out, a.name)]
     cz = info["color_change_z"]

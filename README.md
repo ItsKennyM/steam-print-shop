@@ -50,3 +50,16 @@ Claude Code (or put it in a GitHub repo and start a Claude Code session on it)
 and ask in plain English, e.g. *"Make a name plaque for Mr. Lee, Room 14,
 with a star"* or *"Design a pencil cup with our school name"*. Claude reuses
 a generator or writes a new one, checks the preview, and hands back the files.
+
+## Public gallery
+
+`docs/` is a small website (GitHub Pages) that shows off what the lab makes.
+`docs/gallery.json` holds the projects; `docs/index.html` displays them.
+
+```bash
+.venv/bin/python -m printshop.gallery add entry.json                         # add a project
+.venv/bin/python -m printshop.gallery photo semi-truck photo.jpg --caption "Done!"   # add a real photo
+.venv/bin/python -m printshop.gallery list
+```
+
+It's public, so no student names or student faces.
