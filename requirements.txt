@@ -1,0 +1,10 @@
+cadquery>=2.4
+trimesh
+numpy
+manifold3d
+shapely>=2.0
+uharfbuzz
+fonttools
+brotli
+networkx
+lxml

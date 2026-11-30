@@ -1,0 +1,6 @@
+# generated print files (delivered as zips; re-create any time with the scripts)
+output/
+deliverables/
+.venv/
+__pycache__/
+*.pyc

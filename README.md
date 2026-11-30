@@ -1,0 +1,51 @@
+# STEAM Lab Print Shop
+
+Parametric 3D-print generators for a school STEAM lab's **Bambu Lab P2S**.
+Describe what you want, run a script, get print-ready STL/3MF files,
+a preview image, and step-by-step print notes. Everything is designed to
+print **without supports** and **without an AMS** (multi-color via one
+manual filament swap), with multi-color 3MF files for AMS users too.
+
+## What's here
+
+| Generator | What it makes |
+|---|---|
+| `models/name_plaque.py` | Two-color name plaque (bubble outline, raised letters, optional icon + subtitle) and a slotted desk stand |
+| `models/semi_truck.py` | Long-nose semi + 53' dry-van trailer, ~30 cm long. Push-in wheels, working kingpin/fifth wheel |
+
+## Setup (once)
+
+```bash
+./setup.sh
+```
+
+Previews need Node.js with Playwright (`npm i -g playwright && npx playwright install chromium`).
+Without them, add `--no-render`.
+
+## Examples
+
+```bash
+.venv/bin/python models/name_plaque.py --name "Ms. Rivera" --subtitle "Room 12" --icon apple
+.venv/bin/python models/name_plaque.py --name "Sra. Hernández" --font titan --icon star --icon-side both --plate-color purple --letter-color yellow
+.venv/bin/python models/name_plaque.py --name "Mrs. Washington-|Rodriguez"   # "|" = two lines
+.venv/bin/python models/semi_truck.py
+.venv/bin/python models/semi_truck.py --side-text "WORLD'S BEST DAD"
+```
+
+Run any script with `--help` for every option. Output lands in `output/<job>/`:
+
+- `*.stl`: combined model (single color, or one color change)
+- `*__multicolor.3mf`: one part per color for AMS (answer **Yes** to "load as a single object with multiple parts")
+- `*__<part>.stl`: each color separately
+- `preview-*.png`, `PRINT_NOTES.md`: what it looks like and exactly how to print it
+
+Fonts: `lilita` (default), `luckiest`, `titan`, `bungee`, `fredoka` (all SIL Open Font License).
+Colors: `black white silver gray red orange yellow green blue navy purple pink gold` or `#RRGGBB`.
+
+## Using it with Claude Code
+
+`CLAUDE.md` turns Claude into the lab's print-shop agent. Open this folder in
+Claude Code (or put it in a GitHub repo and start a Claude Code session on it)
+and ask in plain English, e.g. *"Make a name plaque for Mr. Lee, Room 14,
+with a star"* or *"Design a pencil cup with our school name"*. Claude reuses
+a generator or writes a new one, checks the preview, and hands back the files.
