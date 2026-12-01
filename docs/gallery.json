@@ -118,6 +118,56 @@
       ]
     },
     {
+      "id": "carbon-atom",
+      "title": "Carbon Atom (Bohr Model)",
+      "date": "2026-12-01",
+      "category": "Lab decor",
+      "made_for": "The STEAM lab (S for Science)",
+      "summary": "A 23 cm Bohr-model carbon atom with push-on protons, neutrons, and electrons. It hangs on the wall or stands on a shelf.",
+      "story": [
+        "First up for S: an atom. Carbon has 6 protons and 6 neutrons in its nucleus and 6 electrons in two shells: 2 close in and 4 farther out.",
+        "Protons (red, +), neutrons (gray), and electrons (yellow, -) are separate pieces that push onto pegs, so each prints in its own true color. They also come off, so students can rebuild the board for a different element.",
+        "The program behind it can make a board for any element from hydrogen to argon. It picks the layout of the nucleus, spaces the shells, and shrinks the particles when the nucleus gets crowded."
+      ],
+      "specs": {
+        "Size": "23 cm round board",
+        "Pieces": "Board, 6 protons, 6 neutrons, 6 electrons, shelf stand",
+        "Elements": "Any from H to Ar",
+        "Supports": "None",
+        "Mounting": "Wall keyholes or shelf stand"
+      },
+      "tags": [
+        "lab-decor",
+        "science",
+        "chemistry",
+        "wall",
+        "shelf"
+      ],
+      "status": "designed",
+      "images": [
+        {
+          "caption": "Carbon on its shelf stand",
+          "kind": "render",
+          "src": "images/carbon-atom/carbon.jpg"
+        },
+        {
+          "caption": "Straight on: 2 electrons in the first shell, 4 in the second",
+          "kind": "render",
+          "src": "images/carbon-atom/front.jpg"
+        },
+        {
+          "caption": "The same program can build argon: 18 protons, 22 neutrons, 3 shells",
+          "kind": "render",
+          "src": "images/carbon-atom/argon.jpg"
+        },
+        {
+          "caption": "How it prints: the board lies flat with pegs up",
+          "kind": "render",
+          "src": "images/carbon-atom/print.jpg"
+        }
+      ]
+    },
+    {
       "id": "semi-truck",
       "title": "Semi Truck & Trailer",
       "date": "2026-11-30",

@@ -34,6 +34,7 @@ from shapely.geometry import Point, box  # noqa: E402
 from shapely.ops import unary_union  # noqa: E402
 
 from printshop import export, geom, icons, printer, render, text  # noqa: E402
+from printshop.hanging import KH_SLIDE, find_keyholes, keyhole_cut  # noqa: E402
 
 LETTERS = [("S", "Science", "green"), ("T", "Technology", "blue"), ("E", "Engineering", "orange"),
            ("A", "Art", "purple"), ("M", "Math", "red")]
@@ -45,39 +46,6 @@ MAX_DIM = 240.0         # biggest side of a letter (P2S usable bed ~246)
 BORDER_IN, BORDER_W = 4.0, 3.4
 ICON_GAP = 3.2
 MIN_ICON, MAX_ICON = 24.0, 50.0
-
-# keyhole (mm): screw head up to ~9 mm, shank ~4 mm
-KH_HEAD, KH_SHANK, KH_SLIDE = 10.0, 4.6, 12.0
-KH_LIP, KH_POCKET = 2.4, 3.0
-
-
-# ------------------------------------------------------------------ keyholes
-def keyhole_footprint(x, y):
-    return unary_union([Point(x, y).buffer(KH_HEAD / 2, quad_segs=16),
-                        shapely.geometry.LineString([(x, y), (x, y + KH_SLIDE)]).buffer(KH_HEAD / 2)])
-
-
-def keyhole_cut(x, y):
-    """Cavity cut into the BACK (z=0 is the back face, on the build plate)."""
-    entry = Point(x, y).buffer(KH_HEAD / 2, quad_segs=16)
-    path = shapely.geometry.LineString([(x, y), (x, y + KH_SLIDE)])
-    slot = path.buffer(KH_SHANK / 2, quad_segs=12)
-    channel = path.buffer(KH_HEAD / 2, quad_segs=12)
-    return (geom.extrude(entry, KH_LIP + KH_POCKET, -0.01)
-            + geom.extrude(slot, KH_LIP + 0.02, -0.01)
-            + geom.extrude(channel, KH_POCKET, KH_LIP))
-
-
-def find_keyholes(shape, min_sep_frac=0.35, clearance=6.0):
-    """Two keyholes at the same height, as high and as far apart as possible."""
-    x0, y0, x1, y1 = shape.bounds
-    safe = shape.buffer(-clearance)
-    for y in np.arange(y1 - KH_SLIDE - KH_HEAD, y0 + (y1 - y0) * 0.35, -2.0):
-        xs = [x for x in np.arange(x0, x1, 2.0) if keyhole_footprint(x, y).within(safe)]
-        if len(xs) >= 2 and xs[-1] - xs[0] >= min_sep_frac * (x1 - x0):
-            return [(xs[0], y), (xs[-1], y)]
-    raise ValueError("no room for keyholes")
-
 
 # ------------------------------------------------------------------ icon fill
 def fill_icons(region, names, seed=1, min_size=MIN_ICON, max_size=MAX_ICON, gap=ICON_GAP):

@@ -80,8 +80,9 @@ The lab's public showcase lives in `docs/`: `index.html` renders
 ## Lab decor plan (from the lab tech, in order; one project at a time)
 Wall and shelf pieces now; ceiling pieces later.
 1. Giant STEAM letters + word labels: done (`models/steam_letters.py`).
-2. S: Atom model (Bohr model, wall or shelf). Later: element tiles (big
-   periodic-table squares, start with the first 20 elements).
+2. S: Atom model: done (`models/atom_model.py`, carbon; `--element` builds
+   any board from H to Ar). Later: element tiles (big periodic-table
+   squares, start with the first 20 elements).
 3. T: Circuit board wall art (lock-together tiles; optional holes for LEDs).
 4. E: Simple machines set (working desk models: lever, pulley, wheel and
    axle, ramp, wedge, screw).
