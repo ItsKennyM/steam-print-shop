@@ -35,6 +35,7 @@ from shapely.geometry import Point, box  # noqa: E402
 from shapely.ops import unary_union  # noqa: E402
 
 from printshop import export, geom, printer, render, text  # noqa: E402
+from printshop.text import arc_text  # noqa: E402
 from printshop.hanging import find_keyholes, keyhole_cut  # noqa: E402
 
 # Z, symbol, name, neutrons (most common isotope)
@@ -119,27 +120,6 @@ def electron_offset(k):
         if clear > best[0] + 1e-9:
             best = (clear, math.radians(deg))
     return best[1]
-
-
-# ------------------------------------------------------------------ curved text
-def arc_text(s, font, cap_mm, radius, top=True):
-    """Text bent around a circle. Top arc reads left-to-right with letters
-    pointing outward; bottom arc reads left-to-right with letters pointing in."""
-    g = text.text_geom(s, font)
-    k = cap_mm / text.cap_height(font)
-    g = affinity.scale(g, k, k, origin=(0, 0))
-    x0, y0, x1, y1 = g.bounds
-    g = affinity.translate(g, -(x0 + x1) / 2, -cap_mm / 2)
-    g = shapely.segmentize(g, 0.4)
-
-    def bend(xy):
-        x, y = xy[:, 0], xy[:, 1]
-        if top:
-            th, rr = math.pi / 2 - x / radius, radius + y
-        else:
-            th, rr = -math.pi / 2 + x / radius, radius - y
-        return np.c_[rr * np.cos(th), rr * np.sin(th)]
-    return shapely.transform(g, bend).buffer(0)
 
 
 # ------------------------------------------------------------------ parts

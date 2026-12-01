@@ -293,6 +293,39 @@ def percent():
     return _glyph("%")
 
 
+# ------------------------------------------------------------------ challenges / awards
+def paper_plane():
+    top = Polygon([(-0.5, 0.02), (0.5, 0.3), (-0.12, -0.06)])
+    bottom = Polygon([(-0.12, -0.06), (0.5, 0.3), (-0.02, -0.34)])
+    plane = unary_union([top, bottom.difference(LineString([(-0.12, -0.06), (0.5, 0.3)]).buffer(0.03))])
+    trail = [_line([(-0.5 + 0.17 * k, -0.2 - 0.04 * k), (-0.42 + 0.17 * k, -0.22 - 0.04 * k)], 0.045)
+             for k in range(2)]
+    return _norm(unary_union([plane] + trail))
+
+
+def egg_drop():
+    egg = _ell(0, -0.25, 0.17, 0.22)
+    canopy = _c(0, 0.18, 0.42).intersection(box(-1, 0.18, 1, 1))
+    canopy = canopy.difference(unary_union([_c(x, 0.18, 0.105) for x in (-0.315, -0.105, 0.105, 0.315)]))
+    lines = [_line([(x, 0.15), (0, -0.04)], 0.035) for x in (-0.36, -0.12, 0.12, 0.36)]
+    return _norm(unary_union([canopy, egg] + lines))
+
+
+def trophy():
+    cup = Polygon([(-0.3, 0.45), (0.3, 0.45), (0.2, 0.05), (-0.2, 0.05)])
+    cup = unary_union([_soft(cup, 0.04), _c(0, 0.08, 0.2).intersection(box(-1, -1, 1, 0.08))])
+    handles = [_ring(_c(-0.3, 0.28, 0.11), 0.06).difference(box(-0.3, -1, 1, 1)),
+               _ring(_c(0.3, 0.28, 0.11), 0.06).difference(box(-1, -1, 0.3, 1))]
+    stem = box(-0.05, -0.25, 0.05, -0.08)
+    base = unary_union([_soft(box(-0.22, -0.38, 0.22, -0.25), 0.02), _soft(box(-0.3, -0.5, 0.3, -0.38), 0.02)])
+    star_cut = affinity.translate(affinity.scale(geom.star(), 0.2, 0.2, origin=(0, 0)), 0, 0.26)
+    return _norm(unary_union([cup, stem, base] + handles).difference(star_cut))
+
+
+def code():
+    return _glyph("</>", "bungee")
+
+
 ICONS = {
     "atom": atom, "flask": flask, "planet": planet, "dna": dna, "magnifier": magnifier, "leaf": leaf,
     "chip": chip, "circuit": circuit, "wifi": wifi, "robot": robot, "bolt": bolt, "binary": binary,
@@ -300,6 +333,7 @@ ICONS = {
     "palette": palette, "brush": brush, "music": music, "pencil": pencil, "star": star,
     "pi": pi, "sqrt": sqrt, "infinity": infinity, "plus": plus, "times": times, "divide": divide,
     "equals": equals, "set_square": set_square, "protractor": protractor, "percent": percent,
+    "paper_plane": paper_plane, "egg_drop": egg_drop, "trophy": trophy, "code": code,
 }
 
 SUBJECT_ICONS = {

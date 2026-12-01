@@ -35,6 +35,8 @@ COLORS = {
     "gold": "#c9a227",
     "brown": "#8a5a32",
     "light-blue": "#8cc8f0",
+    "silver-medal": "#c4c8cf",
+    "bronze": "#b0703a",
 }
 
 

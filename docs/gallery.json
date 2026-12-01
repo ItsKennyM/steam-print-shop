@@ -164,6 +164,44 @@
       ]
     },
     {
+      "id": "paper-plane-trophies",
+      "title": "Paper Plane Challenge Trophies",
+      "date": "2026-12-01",
+      "category": "Awards",
+      "made_for": "The lab's paper plane competition",
+      "summary": "Gold, silver, and bronze trophies: a paper plane flying nose-up off a dashed flight trail.",
+      "story": [
+        "Students compete to fold the best paper plane, so the winners get a plane of their own. Each trophy has a classic dart paper plane flying nose-up at the top of a curving flight trail, on a black base with a brass-style plaque.",
+        "1st place is gold and the tallest, 2nd is silver, and 3rd is bronze and the shortest.",
+        "Every trophy is four parts that print with no supports. The plane prints upside down, wings flat on the build plate and fold lines pressed into them, so its keel rises straight up."
+      ],
+      "specs": {
+        "Height": "About 23 cm (1st place)",
+        "Parts": "Plane, trail, base, plaque",
+        "Places": "1st gold, 2nd silver, 3rd bronze",
+        "Supports": "None"
+      },
+      "tags": [
+        "awards",
+        "trophy",
+        "paper-planes",
+        "competition"
+      ],
+      "status": "designed",
+      "images": [
+        {
+          "caption": "1st, 2nd, and 3rd place",
+          "kind": "render",
+          "src": "images/paper-plane-trophies/podium.jpg"
+        },
+        {
+          "caption": "The 1st place trophy",
+          "kind": "render",
+          "src": "images/paper-plane-trophies/gold.jpg"
+        }
+      ]
+    },
+    {
       "id": "giant-steam-letters",
       "title": "Giant STEAM Letters",
       "date": "2026-12-01",
@@ -214,6 +252,44 @@
           "caption": "Keyholes on the back hang it level",
           "kind": "render",
           "src": "images/giant-steam-letters/back.jpg"
+        }
+      ]
+    },
+    {
+      "id": "challenge-medals",
+      "title": "STEAM Challenge Medals",
+      "date": "2026-12-01",
+      "category": "Awards",
+      "made_for": "Lab challenges and competitions",
+      "summary": "Gold, silver, and bronze medals for paper planes, bridge building, egg drop, robotics, science fair, and coding.",
+      "story": [
+        "Every challenge deserves a medal. Each one is 7.6 cm across with a slot for a ribbon, a raised rim, the event's icon in the middle, and the event and place curved around the edge.",
+        "They print flat with one filament swap: the medal color first, then black for the raised details. Six medals fit on one plate, so a whole set of gold medals is a single print.",
+        "A program builds them, so a new challenge just needs a name and an icon."
+      ],
+      "specs": {
+        "Size": "7.6 cm",
+        "Events": "6 to start, easy to add more",
+        "Ribbon": "1 inch (25 mm)",
+        "Supports": "None"
+      },
+      "tags": [
+        "awards",
+        "medals",
+        "competition",
+        "two-color"
+      ],
+      "status": "designed",
+      "images": [
+        {
+          "caption": "The starter set: 6 events, 1st to 3rd",
+          "kind": "render",
+          "src": "images/challenge-medals/set.jpg"
+        },
+        {
+          "caption": "Paper Planes, 1st place",
+          "kind": "render",
+          "src": "images/challenge-medals/closeup.jpg"
         }
       ]
     },

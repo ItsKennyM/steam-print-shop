@@ -11,6 +11,9 @@ from pathlib import Path
 import uharfbuzz as hb
 from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
+import math
+import numpy as np
+import shapely
 from shapely import affinity
 from shapely.geometry import Polygon
 from shapely.geometry.base import BaseGeometry
@@ -145,3 +148,23 @@ def cap_height(font: str = "lilita") -> float:
     """Height of a capital 'H' in em units (useful for sizing)."""
     b = text_geom("H", font).bounds
     return b[3] - b[1]
+
+
+def arc_text(s, font, cap_mm, radius, top=True):
+    """Text bent around a circle. Top arc reads left-to-right with letters
+    pointing outward; bottom arc reads left-to-right with letters pointing in."""
+    g = text_geom(s, font)
+    k = cap_mm / cap_height(font)
+    g = affinity.scale(g, k, k, origin=(0, 0))
+    x0, y0, x1, y1 = g.bounds
+    g = affinity.translate(g, -(x0 + x1) / 2, -cap_mm / 2)
+    g = shapely.segmentize(g, 0.4)
+
+    def bend(xy):
+        x, y = xy[:, 0], xy[:, 1]
+        if top:
+            th, rr = math.pi / 2 - x / radius, radius + y
+        else:
+            th, rr = -math.pi / 2 + x / radius, radius - y
+        return np.c_[rr * np.cos(th), rr * np.sin(th)]
+    return shapely.transform(g, bend).buffer(0)
