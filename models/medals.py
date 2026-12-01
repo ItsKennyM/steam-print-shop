@@ -67,7 +67,7 @@ def medal(event_text, icon_name, place_text):
     det2d = unary_union([rim, icons.place(icons.ICONS[icon_name](), 25, 0, 0.5),
                          fitted(event_text, 5.0, True), fitted(place_text, 5.2, False)] + stars)
     det = geom.extrude_chamfered(det2d.intersection(disc.buffer(-1.2)), DETAIL, T, chamfer=0.25)
-    return geom.manifold_to_mesh(body), geom.heal(geom.manifold_to_mesh(det))
+    return geom.simplify(geom.manifold_to_mesh(body)), geom.simplify(geom.heal(geom.manifold_to_mesh(det)))
 
 
 def main(argv=None):
@@ -140,7 +140,7 @@ def main(argv=None):
              f"rim, icon and words ({a.detail_color}). The ribbon slot fits 1-inch (25 mm) ribbon.", "",
              "## Ready-made plates (one color each)", "", "| File | Medal color | Medals |", "|---|---|---|"]
     lines += [f"| `{n}.stl` | {c} | {k} |" for n, c, k in plates]
-    lines += ["", "Every medal is also on its own in `medals/` (STL, plus a 3MF with the details as a separate part).", "",
+    lines += ["", "Every medal is also on its own in `medals/` as a 3MF (details are a separate part; for one color, give both the same filament).", "",
               "## Make more", "",
               f"Events: {', '.join(EVENTS)}. Places: {', '.join(PLACES)}.",
               '`python models/medals.py --events egg-drop --places 1,2,3,finisher`',

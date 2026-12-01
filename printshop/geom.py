@@ -81,6 +81,18 @@ def manifold_to_mesh(m: Manifold) -> trimesh.Trimesh:
     return trimesh.Trimesh(verts, faces, process=True)
 
 
+def simplify(m: trimesh.Trimesh, tol: float = 0.02) -> trimesh.Trimesh:
+    """Drop triangles that change the shape by less than `tol` mm (far below what
+    the printer can show). Curved text can shrink files ~5x. Stays watertight."""
+    import manifold3d as mf
+    man = Manifold(mf.Mesh(vert_properties=np.asarray(m.vertices, dtype=np.float32),
+                           tri_verts=np.asarray(m.faces, dtype=np.uint32)))
+    if man.status() != mf.Error.NoError:
+        return m
+    out = manifold_to_mesh(man.simplify(tol))
+    return out if out.is_watertight else m
+
+
 def cq_to_mesh(obj, tol: float = 0.03, ang: float = 0.12) -> trimesh.Trimesh:
     """Tessellate a CadQuery Workplane/Shape into a watertight trimesh."""
     import cadquery as cq
