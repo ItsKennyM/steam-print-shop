@@ -64,6 +64,61 @@
       ]
     },
     {
+      "id": "simple-machines",
+      "title": "Six Simple Machines",
+      "date": "2026-12-01",
+      "category": "Lab decor",
+      "made_for": "The STEAM lab (E for Engineering)",
+      "summary": "Working models of all six simple machines: lever, inclined plane, wedge, screw, wheel & axle, and pulley.",
+      "story": [
+        "E for Engineering: a shelf of simple machines students can actually use, not just look at.",
+        "The lever's beam has a ruler and five notches, so students can move the fulcrum and balance stackable weights (2 weights 40 mm out balance 1 weight 80 mm out). The giant screw and nut really thread together. Turning the ship's wheel winds string onto a drum to lift a bucket. The pulley lifts a weight over a grooved wheel, and the wedge is a working doorstop.",
+        "Every part prints with no supports. The screw threads have 45-degree sides so they print cleanly standing up, and the uprights print flat and push into slots in their bases."
+      ],
+      "specs": {
+        "Machines": "6, all working",
+        "Parts": "21 different parts",
+        "Extras": "String or yarn",
+        "Supports": "None",
+        "Screw": "30 mm bolt, 8 mm per turn"
+      },
+      "tags": [
+        "lab-decor",
+        "engineering",
+        "physics",
+        "shelf",
+        "hands-on"
+      ],
+      "status": "designed",
+      "images": [
+        {
+          "caption": "Lever, inclined plane, wedge, screw, wheel & axle, pulley",
+          "kind": "render",
+          "src": "images/simple-machines/all.jpg"
+        },
+        {
+          "caption": "Lever: 2 weights at 40 mm balance 1 weight at 80 mm",
+          "kind": "render",
+          "src": "images/simple-machines/lever.jpg"
+        },
+        {
+          "caption": "Screw: a bolt and nut that really thread together",
+          "kind": "render",
+          "src": "images/simple-machines/screw.jpg"
+        },
+        {
+          "caption": "Wheel & axle: turn the wheel to lift the bucket",
+          "kind": "render",
+          "src": "images/simple-machines/windlass.jpg"
+        },
+        {
+          "caption": "Pulley: string over a grooved wheel",
+          "kind": "render",
+          "src": "images/simple-machines/pulley.jpg"
+        }
+      ]
+    },
+    {
       "id": "giant-steam-letters",
       "title": "Giant STEAM Letters",
       "date": "2026-12-01",

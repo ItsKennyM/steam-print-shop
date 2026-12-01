@@ -84,8 +84,8 @@ Wall and shelf pieces now; ceiling pieces later.
    any board from H to Ar). Later: element tiles (big periodic-table
    squares, start with the first 20 elements).
 3. T: Circuit board wall art (lock-together tiles; optional holes for LEDs).
-4. E: Simple machines set (working desk models: lever, pulley, wheel and
-   axle, ramp, wedge, screw).
+   PAUSED: the tech is checking which LEDs the lab has; ask before building.
+4. E: Simple machines set: done (`models/simple_machines.py`; all six work).
 5. A: Color wheel (12 wedges). The tech has 30+ filaments and will share an
    inventory; save it as `filaments.md` and use real color names from it.
 6. M: Pi skyline (building heights = digits of pi).
