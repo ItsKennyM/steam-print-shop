@@ -64,6 +64,60 @@
       ]
     },
     {
+      "id": "giant-steam-letters",
+      "title": "Giant STEAM Letters",
+      "date": "2026-12-01",
+      "category": "Lab decor",
+      "made_for": "The STEAM lab wall",
+      "summary": "Five 24 cm letters, each packed with icons for its subject, plus labels that spell out what STEAM means.",
+      "story": [
+        "Every lab needs a sign you can see from the door. Each letter is as big as our printer can make in one piece: 24 cm tall and 1 cm thick.",
+        "The letters are filled with icons for their subject: atoms, flasks, and DNA in the S; a chip, robot, and circuits in the T; gears, a rocket, and a light bulb in the E; a palette, brushes, and music in the A; and pi, infinity, and math symbols in the M. A computer program packed the icons in, putting the biggest ones where the letter is widest.",
+        "Each letter prints flat with no supports, then one filament swap turns the border and icons white. Hidden keyholes on the back let them hang perfectly level."
+      ],
+      "specs": {
+        "Size": "24 cm tall each, about 1.2 m across",
+        "Font": "Bungee",
+        "Pieces": "5 letters + 5 word labels",
+        "Supports": "None",
+        "Hanging": "2 keyholes on each piece"
+      },
+      "tags": [
+        "lab-decor",
+        "wall",
+        "steam",
+        "two-color"
+      ],
+      "status": "designed",
+      "images": [
+        {
+          "caption": "The full STEAM wall with labels",
+          "kind": "render",
+          "src": "images/giant-steam-letters/wall.jpg"
+        },
+        {
+          "caption": "From the side: each letter is 1 cm thick",
+          "kind": "render",
+          "src": "images/giant-steam-letters/angle.jpg"
+        },
+        {
+          "caption": "S for Science, up close",
+          "kind": "render",
+          "src": "images/giant-steam-letters/s.jpg"
+        },
+        {
+          "caption": "M for Math",
+          "kind": "render",
+          "src": "images/giant-steam-letters/m.jpg"
+        },
+        {
+          "caption": "Keyholes on the back hang it level",
+          "kind": "render",
+          "src": "images/giant-steam-letters/back.jpg"
+        }
+      ]
+    },
+    {
       "id": "semi-truck",
       "title": "Semi Truck & Trailer",
       "date": "2026-11-30",

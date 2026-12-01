@@ -77,6 +77,19 @@ The lab's public showcase lives in `docs/`: `index.html` renders
   Teacher names only as they appear on the item, with the teacher's OK.
   No school address, schedules, or anything identifying a child.
 
+## Lab decor plan (from the lab tech, in order; one project at a time)
+Wall and shelf pieces now; ceiling pieces later.
+1. Giant STEAM letters + word labels: done (`models/steam_letters.py`).
+2. S: Atom model (Bohr model, wall or shelf). Later: element tiles (big
+   periodic-table squares, start with the first 20 elements).
+3. T: Circuit board wall art (lock-together tiles; optional holes for LEDs).
+4. E: Simple machines set (working desk models: lever, pulley, wheel and
+   axle, ramp, wedge, screw).
+5. A: Color wheel (12 wedges). The tech has 30+ filaments and will share an
+   inventory; save it as `filaments.md` and use real color names from it.
+6. M: Pi skyline (building heights = digits of pi).
+Reuse `printshop/icons.py` (atom, gear, chip, palette, pi, ...) for all of these.
+
 ## Content rules
 - No brand logos, trademarked characters, or copyrighted mascots (no
   Peterbilt badge, no Pokemon). Generic designs and original art only.
