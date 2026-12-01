@@ -10,56 +10,56 @@
   "entries": [
     {
       "id": "weather-dress-up-goose",
-      "title": "Weather Dress-Up Goose",
+      "title": "Dress-Up Goose: Weather + Holidays",
       "date": "2026-12-01",
       "category": "Classroom",
-      "made_for": "A teacher's weather lesson",
-      "summary": "A big goose that students dress for the day's weather, with 12 clothing pieces and 5 weather cards.",
+      "made_for": "A preschool class",
+      "summary": "A big goose students dress for the weather or a special day: 31 clothing pieces and 12 cards.",
       "story": [
-        "LA weather can change fast, so a teacher wanted a fun way for students to check the weather and decide what to wear. Inspired by a Weather Dress-Up Goose worksheet, we designed a goose about 20 cm tall that prints in one piece and stands in a grass base.",
-        "Five orange pegs on the goose hold the clothes: a hat on its head, a scarf on its neck, a coat or shorts on its belly, an umbrella or mittens on its wing, and boots on its feet. Each morning students pick today's weather card, slide it into the stand, and dress the goose to match.",
-        "Every clothing piece was shaped from the goose's own outline in code, so it fits automatically. Everything prints flat with no supports, and each print uses just one filament swap for its second color."
+        "LA weather can change fast, so a teacher wanted a fun way for her preschoolers to check the weather and decide what to wear. Inspired by a Weather Dress-Up Goose worksheet, we designed a goose that prints in one piece and stands in a grass base.",
+        "Then we made it as big as our printer allows (about 25 cm) and added outfits for special days: Birthday, Valentine's Day, St. Patrick's Day, Spring, Halloween, Holidays, and Graduation. Each morning a student picks today's card, slides it into the stand, and dresses the goose to match.",
+        "Five orange pegs hold everything: hats on the head, a scarf or bow tie on the neck, coats and sweaters on the belly, things to hold on the wing, and boots on the feet. Every piece was shaped in code from the goose's own outline, so it fits, and every piece prints flat with no supports."
       ],
       "specs": {
-        "Size": "About 20 cm tall goose",
-        "Pieces": "Goose, stand, 12 clothes, 5 weather cards",
-        "Prints": "8 plates, each 2 colors",
+        "Size": "Goose about 25 cm across",
+        "Pieces": "Goose, stand, 31 clothes, 12 cards",
+        "Occasions": "5 weather + 7 special days",
         "Supports": "None",
         "Safety": "No magnets; no piece fits a choke tube"
       },
       "tags": [
         "weather",
+        "holidays",
         "dress-up",
-        "lesson",
-        "early-learning",
+        "preschool",
         "two-color"
       ],
       "status": "designed",
       "images": [
         {
-          "caption": "Sunny, rainy, windy, and snowy outfits",
+          "caption": "Birthday, Valentine's, St. Patrick's, Spring, Halloween, Holidays, Graduation",
           "kind": "render",
-          "src": "images/weather-dress-up-goose/outfits.jpg"
+          "src": "images/weather-dress-up-goose/occasions.jpg"
         },
         {
-          "caption": "Ready for rain: rain hat, raincoat, boots, and umbrella",
+          "caption": "Sunny, rainy, windy, and snowy",
           "kind": "render",
-          "src": "images/weather-dress-up-goose/rainy.jpg"
+          "src": "images/weather-dress-up-goose/weather.jpg"
         },
         {
-          "caption": "Bundled up for snow",
+          "caption": "Birthday: party hat, bow tie, balloons",
           "kind": "render",
-          "src": "images/weather-dress-up-goose/snowy.jpg"
+          "src": "images/weather-dress-up-goose/birthday.jpg"
+        },
+        {
+          "caption": "Halloween: witch hat, cape, pumpkin bucket",
+          "kind": "render",
+          "src": "images/weather-dress-up-goose/halloween.jpg"
         },
         {
           "caption": "How it prints: the goose lies flat in one piece, pegs up",
           "kind": "render",
           "src": "images/weather-dress-up-goose/print-goose.jpg"
-        },
-        {
-          "caption": "All five weather cards print together",
-          "kind": "render",
-          "src": "images/weather-dress-up-goose/print-cards.jpg"
         }
       ]
     },

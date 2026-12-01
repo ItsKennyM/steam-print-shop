@@ -12,7 +12,7 @@ manual filament swap), with multi-color 3MF files for AMS users too.
 |---|---|
 | `models/name_plaque.py` | Two-color name plaque (bubble outline, raised letters, optional icon + subtitle) and a slotted desk stand |
 | `models/semi_truck.py` | Long-nose semi + 53' dry-van trailer, ~30 cm long. Push-in wheels, working kingpin/fifth wheel |
-| `models/weather_goose.py` | Weather Dress-Up Goose: one-piece goose (~20 cm), grass stand, 12 peg-on clothes, 5 weather cards |
+| `models/weather_goose.py` | Dress-Up Goose: biggest one-piece goose the P2S can print (~25 cm), grass stand, 31 peg-on clothes for 5 kinds of weather + 7 special days, 12 cards (occasion pieces live in `models/goose_occasions.py`) |
 
 ## Setup (once)
 

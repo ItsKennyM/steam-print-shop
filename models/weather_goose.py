@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Weather Dress-Up Goose: a big, one-piece goose (about 20 cm tall) that
-kids dress for the day's weather, plus a wardrobe, a grass stand, and five
-weather cards (Sunny, Rainy, Snowy, Windy, Cloudy).
+"""Dress-Up Goose: a big, one-piece goose that kids dress for the day's
+weather or a special occasion, plus a wardrobe, a grass stand, and cards
+(Sunny, Rainy, Snowy, Windy, Cloudy, Birthday, Valentine's, St. Patrick's,
+Spring, Halloween, Holidays, Graduation).
+
+The whole set is scaled to the largest goose that fits the P2S bed
+(about 25 cm across); clothes, pegs, stand and cards scale with it.
 
 How it works
   * The goose prints FLAT in one piece (no supports) and stands in a
@@ -41,17 +45,21 @@ from shapely.ops import unary_union  # noqa: E402
 from printshop import export, geom, printer, render, text  # noqa: E402
 
 # ------------------------------------------------------------------ sizes (mm)
-SLAB = 12.0          # goose body thickness (white)
+# 2D shapes are drawn in "design units" and multiplied by S (set in main() to
+# the largest scale that fits the bed). Thicknesses below are real mm.
+S = 1.0
+SLAB = 14.0          # goose body thickness (white)
 RAISE = 1.6          # beak / legs / feet stick up this much (orange, after the swap)
-PILLOW = 2.4         # rounded edge radius on the goose
-CLOTH = 3.6          # clothing thickness (base color)
-DETAIL = 1.0         # raised details on clothes / cards (second color)
-PEG_W, PEG_H = 7.0, 10.0
-PEG_LEN = CLOTH + DETAIL                # peg height above the goose surface
+PILLOW = 2.8         # rounded edge radius on the goose
+CLOTH = 4.0          # clothing thickness (base color)
+DETAIL = 1.2         # raised details on clothes / cards (second color)
+PEG_W, PEG_H = 7.0, 10.0                # design units
+PEG_LEN = CLOTH + DETAIL                # peg height above the goose surface (mm)
 HAND_PEG_LEN = 2 * CLOTH + DETAIL       # wing peg: coat + umbrella/mittens stack
-HOLE_CLEAR = 0.35                       # per side, easy for little hands
+HOLE_CLEAR = 0.35                       # per side, design units (easy for little hands)
 LEAN = 8.0                              # goose leans back so clothes rest on it
-BASE_H = 16.0
+BASE_H = 18.0
+GOOSE_SLOT_DEPTH = 13.0
 CHOKE_MIN = 32.0                        # every piece wider than the choke-test tube
 
 # ------------------------------------------------------------------ goose anatomy
@@ -73,6 +81,20 @@ PEGS = {
 
 
 # ------------------------------------------------------------------ 2D helpers
+def sc(g):
+    """Design units -> real mm."""
+    return affinity.scale(g, S, S, origin=(0, 0))
+
+
+def fit_scale(G) -> float:
+    """Largest scale where the goose (any rotation) still fits the bed."""
+    full = unary_union([G["outline"], G["tab"]])
+    usable = min(printer.BED[0], printer.BED[1]) - 2 * printer.BED_MARGIN
+    best = min(max(b[2] - b[0], b[3] - b[1]) for b in
+               (affinity.rotate(full, a, origin=(0, 0)).bounds for a in range(0, 180, 3)))
+    return math.floor(usable / best * 200) / 200        # round down to 0.005
+
+
 def circ(x, y, r):
     return Point(x, y).buffer(r, quad_segs=24)
 
@@ -222,7 +244,7 @@ def goose_shapes():
 
 
 def build_goose(G):
-    full = unary_union([G["outline"], G["tab"]])
+    full = sc(unary_union([G["outline"], G["tab"]]))
     slab = geom.extrude_rounded(full, SLAB, 0, radius=PILLOW)
     # wing + feather grooves, beak smile, eye pocket with a shine
     grooves = unary_union([
@@ -230,23 +252,23 @@ def build_goose(G):
         LineString([(86, 90), (74, 82), (66, 78)]).buffer(0.75),
         LineString([(78, 76), (66, 72), (56, 70)]).buffer(0.75),
     ])
-    slab = slab - geom.extrude(grooves, 2.0, SLAB - 1.0)
-    eye = circ(*EYE, EYE_R).difference(circ(EYE[0] + 1.8, EYE[1] + 1.8, 1.4))
+    slab = slab - geom.extrude(sc(grooves), 2.0, SLAB - 1.2)
+    eye = sc(circ(*EYE, EYE_R).difference(circ(EYE[0] + 1.8, EYE[1] + 1.8, 1.4)))
     slab = slab - geom.extrude(eye, 3.0, SLAB - 1.6)
     # peg roots (white, below the swap height)
-    roots = unary_union([stadium(c) for c in PEGS.values()])
+    roots = sc(unary_union([stadium(c) for c in PEGS.values()]))
     slab = slab + geom.extrude(roots, 2.4, SLAB - 2.0)
 
     # orange: beak, legs, feet + all pegs (everything above SLAB)
     legs_only = G["legs"].difference(G["torso"].buffer(1.0))
-    orange2d = unary_union([G["beak"].intersection(G["outline"]), legs_only, G["feet"]])
+    orange2d = sc(unary_union([G["beak"].intersection(G["outline"]), legs_only, G["feet"]]))
     orange2d = orange2d.buffer(-(PILLOW + 0.4), quad_segs=12)
     orange = geom.extrude_chamfered(orange2d, RAISE, SLAB, chamfer=0.4)
     smile = LineString([(-98, 163), (-86, 162), (-70, 165)]).buffer(0.7)
-    orange = orange - geom.extrude(smile, 2, SLAB + RAISE - 0.6)
+    orange = orange - geom.extrude(sc(smile), 2, SLAB + RAISE - 0.6)
     for name, c in PEGS.items():
         length = HAND_PEG_LEN if name == "hand" else PEG_LEN
-        peg = geom.extrude_chamfered(stadium(c), length, SLAB, chamfer=0.8)
+        peg = geom.extrude_chamfered(sc(stadium(c)), length, SLAB, chamfer=0.8)
         orange = orange + peg
     eye_fill = geom.extrude(eye, 1.6, SLAB - 1.6)
     return slab, orange, eye_fill
@@ -258,11 +280,12 @@ class Piece:
     key: str
     title: str
     slot: str
-    weather: list[str]
-    shape: object            # 2D outline (goose coords)
+    tags: list[str]          # outfits it belongs to
+    shape: object            # 2D outline (goose design units)
     details: object          # 2D raised details
     color: str
     detail_color: str
+    covers_hand: bool = False  # body garments the wing peg pokes through
     meshes: tuple = field(default=None)
 
 
@@ -283,16 +306,16 @@ def make_clothes(G):
     rain_det = unary_union([circ(-24, 92, 3), circ(-18, 76, 3), circ(-12, 60, 3), sleeve,
                             ring(soft(box(52, 40, 74, 56), 3), 1.5)])
     P.append(Piece("raincoat", "Raincoat", "body", ["rainy"], coat,
-                   rain_det.intersection(inner).difference(keep_clear), "yellow", "black"))
+                   rain_det.intersection(inner).difference(keep_clear), "yellow", "black", True))
 
     quilt = unary_union([box(-80, y - 0.9, 120, y + 0.9) for y in (44, 58, 72, 86, 100)])
     puff_det = quilt.intersection(inner)
     P.append(Piece("puffer-coat", "Puffy snow coat", "body", ["snowy"], coat,
-                   puff_det.intersection(inner).difference(keep_clear), "blue", "white"))
+                   puff_det.intersection(inner).difference(keep_clear), "blue", "white", True))
 
     hood_det = unary_union([heart(-14, 76, 18), ring(soft(box(8, 34, 48, 46), 4), 1.5)])
     P.append(Piece("hoodie", "Hoodie", "body", ["windy", "cloudy"], coat,
-                   hood_det.intersection(inner).difference(keep_clear), "green", "white"))
+                   hood_det.intersection(inner).difference(keep_clear), "green", "white", True))
 
     shorts = torso_plus.buffer(1.0).intersection(box(-60, 24, 96, 66))
     shorts = unary_union([shorts, soft(box(-9, 22, 11, 40), 3), soft(box(23, 22, 43, 40), 3)])
@@ -399,14 +422,20 @@ def make_clothes(G):
                                                       (ucx + 14, ucy + 30), (ucx + 32, ucy + 14))])
     u_det = unary_union([ribs_u, drops]).intersection(canopy.buffer(-1.8))
     P.append(Piece("umbrella", "Umbrella", "hand", ["rainy"], umbrella, u_det, "blue", "white"))
+
+    from goose_occasions import occasion_pieces
+    P += occasion_pieces(G, coat, inner, keep_clear, sleeve)
     return P
 
 
 # ------------------------------------------------------------------ weather cards
-CARD_W, CARD_H, TAB_W, TAB_D = 64.0, 74.0, 40.0, 9.0
+CARD_W, CARD_H, TAB_W, TAB_D = 66.0, 76.0, 40.0, 9.0
 
 
 def card_icon(kind):
+    from goose_occasions import occasion_icon
+    if kind not in ("sunny", "rainy", "snowy", "windy", "cloudy"):
+        return occasion_icon(kind, 0.0, 47.0)
     cx, cy = 0.0, 47.0
     if kind == "sunny":
         return sun(cx, cy, 11)
@@ -424,12 +453,17 @@ def card_icon(kind):
     raise ValueError(kind)
 
 
+CARD_WORDS = {"sunny": "Sunny", "rainy": "Rainy", "snowy": "Snowy", "windy": "Windy", "cloudy": "Cloudy",
+              "birthday": "Birthday", "valentines": "Valentine's", "st-patricks": "St. Patrick's",
+              "spring": "Spring", "halloween": "Halloween", "holidays": "Holidays", "graduation": "Graduation"}
+
+
 def make_card(kind, font):
     body = soft(box(-CARD_W / 2, 0, CARD_W / 2, CARD_H), 9)
     tab = Polygon([(-TAB_W / 2 + 1, -TAB_D), (TAB_W / 2 - 1, -TAB_D), (TAB_W / 2, -TAB_D + 1),
                    (TAB_W / 2, 0.5), (-TAB_W / 2, 0.5), (-TAB_W / 2, -TAB_D + 1)])
     shape = unary_union([body, tab])
-    word = text.text_geom(kind.capitalize(), font)
+    word = text.text_geom(CARD_WORDS[kind], font)
     capw = text.cap_height(font)
     s = min(11.0 / capw, (CARD_W - 12) / (word.bounds[2] - word.bounds[0]))
     word = affinity.scale(word, s, s, origin=(0, 0))
@@ -445,7 +479,7 @@ SLOT_Y, CARD_SLOT_Y, CARD_X = 8.0, -24.0, -60.0
 
 def build_base(font):
     front = unary_union([circ(x, -36, 9) for x in np.arange(-92, 96, 15)])
-    plan = rnd(unary_union([soft(box(-102, -36, 100, 40), 10), front]), 2)
+    plan = sc(rnd(unary_union([soft(box(-102, -36, 100, 40), 10), front]), 2))
     base = geom.extrude_rounded(plan, BASE_H, 0, radius=3.0)
 
     def slot(cx, y, length, thick, depth):
@@ -453,22 +487,24 @@ def build_base(font):
         b = b.rotate((-LEAN, 0, 0)).translate((cx, y, BASE_H))
         return b
 
-    goose_slot = slot(11.0, SLOT_Y, 58 + 0.8, SLAB + 0.5, 11.0)
-    card_slot = slot(CARD_X, CARD_SLOT_Y, TAB_W + 0.8, CLOTH + 0.5, TAB_D + 1.0)
+    goose_slot = slot(11.0 * S, SLOT_Y * S, 58 * S + 0.8, SLAB + 0.5, GOOSE_SLOT_DEPTH)
+    card_slot = slot(CARD_X * S, CARD_SLOT_Y * S, TAB_W * S + 0.8, CLOTH + 0.5, TAB_D * S + 1.0)
     base = base - goose_slot - card_slot
     words = text.text_geom("Dress the Goose!", font)
     capw = text.cap_height(font)
     s = 8.0 / capw
     words = affinity.scale(words, s, s, origin=(0, 0))
     x0, y0, x1, y1 = words.bounds
-    words = affinity.translate(words, 40 - (x0 + x1) / 2, -31 - y0)
+    words = sc(affinity.translate(words, 40 - (x0 + x1) / 2, -31 - y0))
     det = geom.extrude_chamfered(words, DETAIL, BASE_H, chamfer=0.4)
     return base, det
 
 
 # ------------------------------------------------------------------ assembly helpers
-def standing(m: trimesh.Trimesh, x=0.0, y=SLOT_Y, centre=SLAB / 2, ground=GROUND) -> trimesh.Trimesh:
+def standing(m: trimesh.Trimesh, x=0.0, y=None, centre=SLAB / 2, ground=None) -> trimesh.Trimesh:
     """Goose coords (flat, front = +Z) -> standing in the base slot."""
+    y = SLOT_Y * S if y is None else y
+    ground = GROUND * S if ground is None else ground
     m = m.copy()
     m.apply_transform(trimesh.transformations.rotation_matrix(math.radians(90), (1, 0, 0)))
     m.apply_translation((0, centre, -ground))
@@ -478,7 +514,8 @@ def standing(m: trimesh.Trimesh, x=0.0, y=SLOT_Y, centre=SLAB / 2, ground=GROUND
 
 
 def mesh2(shape, details, z0=0.0):
-    base = geom.heal(geom.manifold_to_mesh(geom.extrude_rounded(shape, CLOTH, z0, radius=1.2)))
+    shape, details = sc(shape), sc(details)
+    base = geom.heal(geom.manifold_to_mesh(geom.extrude_rounded(shape, CLOTH, z0, radius=1.4)))
     det = geom.manifold_to_mesh(geom.extrude_chamfered(details, DETAIL, z0 + CLOTH, chamfer=0.4)) \
         if not details.is_empty else None
     return base, det
@@ -493,9 +530,9 @@ def footprint(g) -> tuple[float, float]:
 
 
 def choke_risk(g) -> bool:
-    """True if the piece could fit inside the small-parts test tube
-    (31.7 mm wide, 57.1 mm deep)."""
-    w, length = footprint(g)
+    """True if the piece (design units) could fit inside the small-parts test
+    tube (31.7 mm wide, 57.1 mm deep) once scaled."""
+    w, length = footprint(sc(g))
     return w < CHOKE_MIN and length < 58.0
 
 
@@ -570,35 +607,78 @@ def _pack(items, gap, transpose):
     return out
 
 
-def lineup(paths, dst, bg=(0xee, 0xf1, 0xf5), pad=50):
-    """2x2 grid of outfit renders, trimmed and bottom-aligned."""
+def lineup(paths, dst, cols=2, bg=(0xee, 0xf1, 0xf5), pad=50, max_px=2000):
+    """Grid of outfit renders, trimmed and bottom-aligned."""
     from PIL import Image, ImageChops
     ims = []
     for path in paths:
         im = Image.open(path).convert("RGB")
         mask = ImageChops.difference(im, Image.new("RGB", im.size, bg)).convert("L").point(lambda v: 255 if v > 12 else 0)
         ims.append(im.crop(mask.getbbox()))
+    rows = math.ceil(len(ims) / cols)
     cw, ch = max(i.width for i in ims), max(i.height for i in ims)
-    out = Image.new("RGB", (2 * cw + 3 * pad, 2 * ch + 3 * pad), bg)
+    out = Image.new("RGB", (cols * cw + (cols + 1) * pad, rows * ch + (rows + 1) * pad), bg)
     for n, im in enumerate(ims):
-        r, c = divmod(n, 2)
+        r, c = divmod(n, cols)
         out.paste(im, (pad + c * (cw + pad) + (cw - im.width) // 2, pad + r * (ch + pad) + (ch - im.height)))
-    out.thumbnail((1800, 1800))
+    out.thumbnail((max_px, max_px))
     out.save(dst)
     return dst
 
 
+WEATHER = ["sunny", "rainy", "snowy", "windy", "cloudy"]
+OCCASIONS = ["birthday", "valentines", "st-patricks", "spring", "halloween", "holidays", "graduation"]
 OUTFITS = {
     "sunny": ["sun-hat", "shorts"],
     "rainy": ["rain-hat", "raincoat", "rain-boots", "umbrella"],
     "snowy": ["beanie", "scarf", "puffer-coat", "snow-boots", "mittens"],
     "windy": ["hoodie", "scarf"],
     "cloudy": ["hoodie"],
+    "birthday": ["party-hat", "bow-tie", "balloons"],
+    "valentines": ["heart-headband", "heart-sweater", "big-heart"],
+    "st-patricks": ["leprechaun-hat", "bow-tie", "shamrock"],
+    "spring": ["bunny-ears", "egg-basket"],
+    "halloween": ["witch-hat", "cape", "pumpkin-bucket"],
+    "holidays": ["santa-hat", "holiday-sweater", "scarf", "present"],
+    "graduation": ["grad-cap", "grad-gown", "bow-tie", "diploma"],
 }
 
 
+def lay_flat(shape2d, meshes):
+    """Rotate a flat piece (real mm) to the angle with the smallest bounding box
+    that still fits the bed (long pieces like the umbrella go diagonal)."""
+    usable = min(printer.BED[:2]) - 2 * printer.BED_MARGIN
+    best = None
+    for deg in range(0, 180, 2):
+        x0, y0, x1, y1 = affinity.rotate(shape2d, deg, origin=(0, 0)).bounds
+        w, h = x1 - x0, y1 - y0
+        key = (max(w, h) > usable, w * h if max(w, h) <= usable else max(w, h))
+        if best is None or key < best[0]:
+            best = (key, deg)
+    ang = math.radians(best[1])
+    out = []
+    for m in meshes:
+        m = m.copy()
+        m.apply_transform(trimesh.transformations.rotation_matrix(ang, (0, 0, 1)))
+        out.append(m)
+    return out
+
+
+def centered(meshes):
+    v = np.vstack([m.vertices for m in meshes])
+    lo, hi = v.min(0), v.max(0)
+    out = []
+    for m in meshes:
+        m = m.copy()
+        m.apply_translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]))
+        out.append(m)
+    return out
+
+
 def main(argv=None):
+    global S
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--scale", type=float, default=0, help="Override the auto (largest-that-fits) scale")
     p.add_argument("--goose-color", default="white")
     p.add_argument("--beak-color", default="orange")
     p.add_argument("--base-color", default="green")
@@ -609,159 +689,190 @@ def main(argv=None):
     p.add_argument("--no-render", action="store_true")
     a = p.parse_args(argv)
     out = Path(a.out) if a.out else ROOT / "output" / "weather-goose"
-    out.mkdir(parents=True, exist_ok=True)
+    (out / "pieces").mkdir(parents=True, exist_ok=True)
+    (out / "plates").mkdir(parents=True, exist_ok=True)
+    (out / "previews").mkdir(parents=True, exist_ok=True)
     C = printer.color_hex
     warnings = []
 
     G = goose_shapes()
+    S = a.scale or fit_scale(G)
     slab, orange, eye_fill = build_goose(G)
     goose_m = geom.manifold_to_mesh(slab)
     orange_m = geom.manifold_to_mesh(orange)
     eye_m = geom.manifold_to_mesh(eye_fill)
+    gb = goose_m.bounds
+    goose_size = (gb[1] - gb[0])[:2]
 
     pieces = make_clothes(G)
     for pc in pieces:
         pc.meshes = mesh2(pc.shape, pc.details)
         if choke_risk(pc.shape):
-            w, l = footprint(pc.shape)
+            w, l = footprint(sc(pc.shape))
             warnings.append(f"{pc.title} is only {w:.0f} x {l:.0f} mm: small-parts risk for young kids")
+        if not pc.meshes[0].is_watertight or (pc.meshes[1] is not None and not pc.meshes[1].is_watertight):
+            warnings.append(f"{pc.title}: mesh not watertight")
+    by_key = {pc.key: pc for pc in pieces}
+    missing = [k for ks in OUTFITS.values() for k in ks if k not in by_key]
+    if missing:
+        raise SystemExit(f"outfits reference unknown pieces: {missing}")
     cards = {}
     for kind in OUTFITS:
         shape, det = make_card(kind, a.font)
-        cards[kind] = mesh2(shape, det)
+        cards[kind] = (shape, mesh2(shape, det))
     base_m, base_det = build_base(a.font)
     base_m, base_det = geom.manifold_to_mesh(base_m), geom.manifold_to_mesh(base_det)
 
-    by_key = {pc.key: pc for pc in pieces}
-
-    # ---------------- previews: the goose dressed for each kind of weather
+    # ---------------- previews: the goose dressed for each outfit
     pngs = []
     if not a.no_render:
+        frame = by_key["umbrella"].meshes[0].copy()
+        frame.apply_translation((0, 0, SLAB + CLOTH))
+        frame = standing(frame)
+
         def scene(outfit, card):
             items = [(standing(goose_m), C(a.goose_color)), (standing(orange_m), C(a.beak_color)),
-                     (standing(eye_m), C("black")), (base_m, C(a.base_color)), (base_det, C("white"))]
-            wearing_coat = any(by_key[k].slot == "body" and k != "shorts" for k in outfit)
+                     (standing(eye_m), C("black")), (base_m, C(a.base_color)), (base_det, C("white")),
+                     (frame, None)]
+            covered = any(by_key[k].covers_hand for k in outfit)
             for k in outfit:
                 pc = by_key[k]
-                z = SLAB + (RAISE if pc.slot == "feet" else 0) + (CLOTH if pc.slot == "hand" and wearing_coat else 0)
-                b, d = pc.meshes
-                bb = b.copy(); bb.apply_translation((0, 0, z))
-                items.append((standing(bb), C(pc.color)))
-                if d is not None:
-                    dd = d.copy(); dd.apply_translation((0, 0, z))
-                    items.append((standing(dd), C(pc.detail_color)))
-            # same framing for every outfit: include the umbrella invisibly
-            frame = by_key["umbrella"].meshes[0].copy()
-            frame.apply_translation((0, 0, SLAB + CLOTH))
-            items.append((standing(frame), None))
+                z = SLAB + (RAISE if pc.slot == "feet" else 0) + (CLOTH if pc.slot == "hand" and covered else 0)
+                for m, col in zip(pc.meshes, (pc.color, pc.detail_color)):
+                    if m is None:
+                        continue
+                    mm = m.copy()
+                    mm.apply_translation((0, 0, z))
+                    items.append((standing(mm), C(col)))
             if card:
-                cb, cd = cards[card]
-                items.append((standing(cb, CARD_X, CARD_SLOT_Y, CLOTH / 2, 0.0), C(a.card_color)))
-                items.append((standing(cd, CARD_X, CARD_SLOT_Y, CLOTH / 2, 0.0), C(a.card_detail_color)))
+                cb, cd = cards[card][1]
+                items.append((standing(cb, CARD_X * S, CARD_SLOT_Y * S, CLOTH / 2, 0.0), C(a.card_color)))
+                items.append((standing(cd, CARD_X * S, CARD_SLOT_Y * S, CLOTH / 2, 0.0), C(a.card_detail_color)))
             return items
 
+        pv = out / "previews"
         for kind, outfit in OUTFITS.items():
-            pngs += render.render(scene(outfit, kind), out / f"dressed-{kind}", views=[("front", -78, 10)],
+            pngs += render.render(scene(outfit, kind), pv / f"dressed-{kind}", views=[("front", -78, 10)],
                                   size=(1100, 1300))
-        pngs += render.render(scene([], None), out / "goose", views=[("front", -78, 10), ("angle", -45, 22)],
+        pngs += render.render(scene([], None), pv / "goose", views=[("front", -78, 10), ("angle", -45, 22)],
                               size=(1100, 1300))
+        pngs.append(lineup([pv / f"dressed-{k}-front.png" for k in ("sunny", "rainy", "windy", "snowy")],
+                           out / "lineup-weather.png", cols=2))
+        pngs.append(lineup([pv / f"dressed-{k}-front.png" for k in OCCASIONS] + [pv / "goose-front.png"],
+                           out / "lineup-occasions.png", cols=4))
 
-    # ---------------- print plates
+    # ---------------- goose + stand (STL + 3MF)
     results, plate_info = [], []
-
-    goose_flat = [goose_m, orange_m, eye_m]
     gp = export.Plate("goose", [
         export.Part("goose-body", goose_m, C(a.goose_color), f"{a.goose_color} PLA"),
         export.Part("beak-feet-pegs", orange_m, C(a.beak_color), f"{a.beak_color} PLA"),
         export.Part("eye", eye_m, C("black"), "black PLA (AMS only)", in_combined=False),
     ])
-    plate_info.append(("goose", a.goose_color, a.beak_color, SLAB, "Goose (one piece)"))
-    plate_pngs = []
-    if not a.no_render:
-        plate_pngs += render.render([(pt.mesh, pt.color) for pt in gp.parts], out / "plate-goose",
-                                    views=[("bed", -90, 55)], size=(1000, 900))
-    results.append(export.save_plate(gp, out, "Weather Goose"))
-
     bp = export.Plate("stand", [
         export.Part("stand", base_m, C(a.base_color), f"{a.base_color} PLA"),
         export.Part("stand-words", base_det, C("white"), "white PLA"),
     ])
-    plate_info.append(("stand", a.base_color, "white", BASE_H, "Grass stand"))
+    plate_pngs = []
     if not a.no_render:
-        plate_pngs += render.render([(pt.mesh, pt.color) for pt in bp.parts], out / "plate-stand",
+        plate_pngs += render.render([(pt.mesh, pt.color) for pt in gp.parts], out / "previews" / "plate-goose",
+                                    views=[("bed", -90, 55)], size=(1000, 900))
+        plate_pngs += render.render([(pt.mesh, pt.color) for pt in bp.parts], out / "previews" / "plate-stand",
                                     views=[("bed", -70, 45)], size=(1000, 600))
-    results.append(export.save_plate(bp, out, "Weather Goose"))
+    results.append(export.save_plate(gp, out, "Dress-Up Goose"))
+    results.append(export.save_plate(bp, out, "Dress-Up Goose"))
+    plate_info.append(("goose.stl", a.goose_color, a.beak_color, SLAB, "The goose (one piece)"))
+    plate_info.append(("stand.stl", a.base_color, "white", BASE_H, "Grass stand"))
 
+    # ---------------- every piece and card on its own (pick any colors in Bambu Studio)
+    flat = {}
+    for pc in pieces:
+        ms = [m for m in pc.meshes if m is not None]
+        ms = centered(lay_flat(sc(pc.shape), ms))
+        flat[pc.key] = (pc, ms)
+        parts = [export.Part(pc.key, ms[0], C(pc.color), f"{pc.color} PLA")]
+        if len(ms) > 1:
+            parts.append(export.Part(f"{pc.key}-details", ms[1], C(pc.detail_color), f"{pc.detail_color} PLA"))
+        export.write_3mf(parts, out / "pieces" / f"{pc.key}.3mf", pc.title)
+    for kind, (shape, ms) in cards.items():
+        ms = centered(lay_flat(sc(shape), [m for m in ms if m is not None]))
+        flat[f"card-{kind}"] = (None, ms)
+        export.write_3mf([export.Part(f"card-{kind}", ms[0], C(a.card_color), f"{a.card_color} PLA"),
+                          export.Part(f"card-{kind}-details", ms[1], C(a.card_detail_color),
+                                      f"{a.card_detail_color} PLA")],
+                         out / "pieces" / f"card-{kind}.3mf", f"{CARD_WORDS[kind]} card")
+
+    # ---------------- ready-made plates: one base color + one swap color each
     groups = {}
     for pc in pieces:
-        groups.setdefault((pc.color, pc.detail_color), []).append(pc)
-    groups[(a.card_color, a.card_detail_color, "cards")] = list(OUTFITS)
-    for key, members in groups.items():
-        color, dcolor = key[0], key[1]
-        if len(key) == 3:
-            items = [(f"card-{k}", [m for m in cards[k] if m is not None]) for k in members]
-            label = "weather-cards"
-        else:
-            items = [(pc.key, [m for m in pc.meshes if m is not None]) for pc in members]
-            label = f"clothes-{color}"
+        groups.setdefault(pc.color, []).append(pc)
+    plate_jobs = []
+    for color, members in groups.items():
+        dcolors = [pc.detail_color for pc in members]
+        dcolor = max(dict.fromkeys(dcolors), key=dcolors.count)
+        plate_jobs.append((f"clothes-{color}", color, dcolor, [(pc.key, flat[pc.key][1]) for pc in members]))
+    plate_jobs.append(("cards", a.card_color, a.card_detail_color,
+                       [(f"card-{k}", flat[f"card-{k}"][1]) for k in WEATHER + OCCASIONS]))
+    for label, color, dcolor, items in plate_jobs:
         for i, placed in enumerate(pack(items)):
             name = label if i == 0 else f"{label}-{i + 1}"
             base_parts = [ms[0] for _, ms in placed]
             det_parts = [ms[1] for _, ms in placed if len(ms) > 1]
-            plate = export.Plate(name, [
-                export.Part("pieces", trimesh.util.concatenate(base_parts), C(color), f"{color} PLA"),
-                export.Part("details", trimesh.util.concatenate(det_parts), C(dcolor), f"{dcolor} PLA"),
-            ])
+            parts = [export.Part("pieces", trimesh.util.concatenate(base_parts), C(color), f"{color} PLA"),
+                     export.Part("details", trimesh.util.concatenate(det_parts), C(dcolor), f"{dcolor} PLA")]
+            plate = export.Plate(name, parts)
+            export.center_on_bed(plate)
+            size = export.check_fit(plate)
+            export.write_3mf(plate.parts, out / "plates" / f"{name}.3mf", f"Dress-Up Goose - {name}")
             what = ", ".join(n.replace("card-", "") for n, _ in placed)
-            plate_info.append((name, color, dcolor, CLOTH, what))
+            plate_info.append((f"plates/{name}.3mf", color, dcolor, CLOTH, what))
             if not a.no_render:
-                plate_pngs += render.render([(pt.mesh, pt.color) for pt in plate.parts], out / f"plate-{name}",
+                plate_pngs += render.render([(pt.mesh, pt.color) for pt in plate.parts],
+                                            out / "previews" / f"plate-{name}",
                                             views=[("bed", -90, 62)], size=(1000, 900))
-            results.append(export.save_plate(plate, out, "Weather Goose"))
-
-    if not a.no_render:
-        pngs.append(lineup([out / f"dressed-{k}-front.png" for k in ("sunny", "rainy", "windy", "snowy")],
-                           out / "lineup.png"))
 
     # ---------------- notes
-    lines = ["# Weather Dress-Up Goose", "",
-             "A one-piece goose (about 20 cm tall) that kids dress for the weather. Five orange pegs on its",
-             "front hold the clothes: hat, neck, body, wing, feet. It stands in a grass base, with a slot in",
-             "front for today's weather card.", "",
-             "## Prints (every one: 0.20 mm, 2-3 walls, 15% infill, NO supports)", "",
+    gw, gh = goose_size
+    lines = ["# Dress-Up Goose (weather + special occasions)", "",
+             f"The goose is scaled to the biggest size that fits the P2S: **{gw / 10:.1f} cm wide x {gh / 10:.1f} cm tall**",
+             f"(scale {S:.3f}). It prints flat in ONE piece, then stands in a grass base with a slot for the",
+             "card of the day. Five orange pegs hold the clothes: head, neck, belly, wing, front leg.", "",
+             "## What to print", "",
+             "Everything: 0.20 mm layers, 2-3 walls, 15% infill, **no supports**.", "",
              "| File | Start with | Swap at | Then | What's on it |", "|---|---|---|---|---|"]
     for name, c1, c2, z, what in plate_info:
-        lines.append(f"| `{name}.stl` | {c1} | **{z + printer.LAYER:.2f} mm** | {c2} | {what} |")
+        lines.append(f"| `{name}` | {c1} | **{z + printer.LAYER:.2f} mm** | {c2} | {what} |")
     lines += ["",
-              "To swap without an AMS: slice, open Preview, drag the layer slider to the 'Swap at' height,",
-              "right-click **+** and choose *Add color change*. The P2S pauses so you can load the next color.",
-              "With an AMS: open the matching `__multicolor.3mf` instead (answer **Yes** to 'single object with",
-              "multiple parts') and pick a filament for each part.", "",
-              "**Goose eye:** the eye is a little pocket with a shine dot. Dot it with a black marker (or use the",
-              "AMS 3MF, which fills it black).", "",
-              "## Which peg?", "",
-              "| Peg | Pieces |", "|---|---|"]
+              "**Pick your own colors:** every piece is also in `pieces/` as its own 3MF (shape + details as",
+              "two parts). Drag the ones you want onto a plate in Bambu Studio and choose any filament.",
+              "Without an AMS, put same-colored pieces on one plate and add one color change at the swap height",
+              f"(clothes and cards all swap at **{CLOTH + printer.LAYER:.2f} mm**).", "",
+              "**How to swap without an AMS:** slice, open Preview, drag the layer slider to the swap height,",
+              "right-click **+**, choose *Add color change*. The P2S pauses so you can load the next color.",
+              "When Bambu Studio asks to load a 3MF 'as a single object with multiple parts', answer **Yes**.", "",
+              "**Goose eye:** a pocket with a shine dot. Dot it with a black marker (the AMS 3MF fills it).", "",
+              "## Which peg?", "", "| Peg | Pieces |", "|---|---|"]
     slot_names = {"hat": "Top of head", "neck": "Neck", "body": "Belly",
                   "hand": "Wing (goes on top of a coat)", "feet": "Front leg"}
     for slot, label in slot_names.items():
         lines.append(f"| {label} | " + ", ".join(pc.title for pc in pieces if pc.slot == slot) + " |")
     lines += ["", "## Outfits", ""]
     for kind, outfit in OUTFITS.items():
-        lines.append(f"- **{kind.capitalize()}**: " + ", ".join(by_key[k].title for k in outfit))
+        lines.append(f"- **{CARD_WORDS[kind]}**: " + ", ".join(by_key[k].title for k in outfit))
     lines += ["", "## Assembly", "",
               "Push the goose's bottom tab into the long slot in the stand (beak toward the card slot).",
-              "The weather card slides into the short slot in front. Clothes slip over the orange pegs;",
+              "The card slides into the short slot in front. Clothes slip over the orange pegs;",
               "if a hole is snug, twist a pencil in it or sand lightly.", "",
               "## Safety", "",
               "No piece fits in a small-parts choke tube (31.7 mm wide, 57 mm deep), and there are no magnets",
-              "or loose small bits. Pegs are thick (7 x 10 mm). Check for cracks now and then, like any",
-              "classroom toy."]
+              "or loose small bits. Check for cracks now and then, like any classroom toy."]
     if warnings:
         lines += ["", "## Warnings", ""] + [f"- {w}" for w in warnings]
     (out / "PRINT_NOTES.md").write_text("\n".join(lines) + "\n")
-    print(json.dumps({"out": str(out), "plates": [(r["plate"], [round(x) for x in r["size_mm"]],
-                                                   r["not_watertight"]) for r in results],
-                      "warnings": warnings, "previews": [str(x) for x in pngs + plate_pngs]}, indent=1))
+    print(json.dumps({"out": str(out), "scale": S, "goose_mm": [round(gw), round(gh)],
+                      "pieces": len(pieces), "cards": len(cards),
+                      "plates": [(n, c1, c2, w) for n, c1, c2, _, w in plate_info],
+                      "not_watertight": [r["not_watertight"] for r in results],
+                      "warnings": warnings, "previews": len(pngs) + len(plate_pngs)}, indent=1))
 
 
 if __name__ == "__main__":

@@ -33,6 +33,8 @@ COLORS = {
     "purple": "#6c3fb5",
     "pink": "#ee6fa5",
     "gold": "#c9a227",
+    "brown": "#8a5a32",
+    "light-blue": "#8cc8f0",
 }
 
 
