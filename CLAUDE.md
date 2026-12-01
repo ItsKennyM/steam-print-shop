@@ -88,7 +88,8 @@ Wall and shelf pieces now; ceiling pieces later.
 4. E: Simple machines set: done (`models/simple_machines.py`; all six work).
 5. A: Color wheel (12 wedges). The tech has 30+ filaments and will share an
    inventory; save it as `filaments.md` and use real color names from it.
-6. M: Pi skyline (building heights = digits of pi).
+   PAUSED: waiting for that filament list; ask before building.
+6. M: Pi skyline: done (`models/pi_skyline.py`; `--tiles N` continues pi).
 Reuse `printshop/icons.py` (atom, gear, chip, palette, pi, ...) for all of these.
 
 ## Content rules

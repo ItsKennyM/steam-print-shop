@@ -15,6 +15,7 @@ manual filament swap), with multi-color 3MF files for AMS users too.
 | `models/steam_letters.py` | Giant STEAM letters (24 cm each, one print per letter) packed with subject icons, plus word labels; keyholes for hanging |
 | `models/atom_model.py` | Bohr-model atom board (23 cm) with push-on protons, neutrons and electrons; any element H to Ar; wall keyholes or shelf stand |
 | `models/simple_machines.py` | Six working simple machines: lever with movable fulcrum, ramp, doorstop wedge, threaded bolt + nut, windlass, pulley |
+| `models/pi_skyline.py` | Pi skyline wall tiles: each building has as many floors as its digit of pi; add tiles to keep going |
 | `models/weather_goose.py` | Dress-Up Goose: biggest one-piece goose the P2S can print (~25 cm), grass stand, 31 peg-on clothes for 5 kinds of weather + 7 special days, 12 cards (occasion pieces live in `models/goose_occasions.py`) |
 
 ## Setup (once)

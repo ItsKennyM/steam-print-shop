@@ -119,6 +119,51 @@
       ]
     },
     {
+      "id": "pi-skyline",
+      "title": "Pi Skyline",
+      "date": "2026-12-01",
+      "category": "Lab decor",
+      "made_for": "The STEAM lab (M for Math)",
+      "summary": "A night-time city where every building is a digit of pi: count the floors of lit windows to read 3.14159...",
+      "story": [
+        "M for Math: a city skyline made from the digits of pi. Every building has exactly as many floors of lit windows as its digit, so a 1 is a little one-story shop and a 9 is a skyscraper. The digit is also written on the street below.",
+        "The street starts at the Pi Tower and runs across three tiles that hang side by side, showing pi to 28 decimal places. The program keeps going, so we can print the next tile every Pi Day (March 14).",
+        "Each tile prints flat in navy, then one filament swap turns the windows and numbers yellow. Hidden keyholes on the back are placed inside two tall buildings, above the middle of the tile, so it hangs flat against the wall."
+      ],
+      "specs": {
+        "Size": "3 tiles, each 23.4 cm wide",
+        "Digits": "3.1415926535897932384626433832",
+        "Supports": "None",
+        "Colors": "2 (one swap)",
+        "Hanging": "2 keyholes per tile"
+      },
+      "tags": [
+        "lab-decor",
+        "math",
+        "pi",
+        "wall",
+        "two-color"
+      ],
+      "status": "designed",
+      "images": [
+        {
+          "caption": "All three tiles: pi to 28 decimal places",
+          "kind": "render",
+          "src": "images/pi-skyline/skyline.jpg"
+        },
+        {
+          "caption": "The street joins across the tiles",
+          "kind": "render",
+          "src": "images/pi-skyline/angle.jpg"
+        },
+        {
+          "caption": "Tile 1 starts with the Pi Tower. Count the floors: 3, 1, 4, 1, 5, 9...",
+          "kind": "render",
+          "src": "images/pi-skyline/tile1.jpg"
+        }
+      ]
+    },
+    {
       "id": "giant-steam-letters",
       "title": "Giant STEAM Letters",
       "date": "2026-12-01",
