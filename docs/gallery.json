@@ -9,6 +9,61 @@
   },
   "entries": [
     {
+      "id": "weather-dress-up-goose",
+      "title": "Weather Dress-Up Goose",
+      "date": "2026-12-01",
+      "category": "Classroom",
+      "made_for": "A teacher's weather lesson",
+      "summary": "A big goose that students dress for the day's weather, with 12 clothing pieces and 5 weather cards.",
+      "story": [
+        "LA weather can change fast, so a teacher wanted a fun way for students to check the weather and decide what to wear. Inspired by a Weather Dress-Up Goose worksheet, we designed a goose about 20 cm tall that prints in one piece and stands in a grass base.",
+        "Five orange pegs on the goose hold the clothes: a hat on its head, a scarf on its neck, a coat or shorts on its belly, an umbrella or mittens on its wing, and boots on its feet. Each morning students pick today's weather card, slide it into the stand, and dress the goose to match.",
+        "Every clothing piece was shaped from the goose's own outline in code, so it fits automatically. Everything prints flat with no supports, and each print uses just one filament swap for its second color."
+      ],
+      "specs": {
+        "Size": "About 20 cm tall goose",
+        "Pieces": "Goose, stand, 12 clothes, 5 weather cards",
+        "Prints": "8 plates, each 2 colors",
+        "Supports": "None",
+        "Safety": "No magnets; no piece fits a choke tube"
+      },
+      "tags": [
+        "weather",
+        "dress-up",
+        "lesson",
+        "early-learning",
+        "two-color"
+      ],
+      "status": "designed",
+      "images": [
+        {
+          "caption": "Sunny, rainy, windy, and snowy outfits",
+          "kind": "render",
+          "src": "images/weather-dress-up-goose/outfits.jpg"
+        },
+        {
+          "caption": "Ready for rain: rain hat, raincoat, boots, and umbrella",
+          "kind": "render",
+          "src": "images/weather-dress-up-goose/rainy.jpg"
+        },
+        {
+          "caption": "Bundled up for snow",
+          "kind": "render",
+          "src": "images/weather-dress-up-goose/snowy.jpg"
+        },
+        {
+          "caption": "How it prints: the goose lies flat in one piece, pegs up",
+          "kind": "render",
+          "src": "images/weather-dress-up-goose/print-goose.jpg"
+        },
+        {
+          "caption": "All five weather cards print together",
+          "kind": "render",
+          "src": "images/weather-dress-up-goose/print-cards.jpg"
+        }
+      ]
+    },
+    {
       "id": "semi-truck",
       "title": "Semi Truck & Trailer",
       "date": "2026-11-30",

@@ -24,6 +24,7 @@ class Part:
     mesh: trimesh.Trimesh
     color: str                # "#RRGGBB" (preview + 3MF color hint)
     filament: str = ""        # human label, e.g. "White PLA"
+    in_combined: bool = True  # False = AMS-only part, left out of the single-color STL
 
 
 @dataclass
@@ -132,7 +133,7 @@ def save_plate(plate: Plate, out_dir: Path, title: str) -> dict:
         f = out_dir / f"{base}__multicolor.3mf"
         write_3mf(plate.parts, f, f"{title} - {plate.name}")
         files.append(f)
-    combined = trimesh.util.concatenate([p.mesh for p in plate.parts])
+    combined = trimesh.util.concatenate([p.mesh for p in plate.parts if p.in_combined])
     f = out_dir / f"{base}.stl"
     combined.export(f)
     files.append(f)

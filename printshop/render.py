@@ -18,7 +18,8 @@ _PREVIEW_REMAP = {"#1b1b1d": "#34363b"}
 def render(items: list[tuple[trimesh.Trimesh, str]], out_prefix: Path,
            views: list[tuple[str, float, float]] = (("hero", -60, 28),),
            size: tuple[int, int] = (1400, 1000), background: str = "#eef1f5") -> list[Path]:
-    """items: (mesh, '#rrggbb'). views: (name, azimuth_deg, elevation_deg).
+    """items: (mesh, '#rrggbb'); color None = invisible, only used to frame the camera.
+    views: (name, azimuth_deg, elevation_deg).
     Azimuth is measured from +X toward +Y; -90 looks from the front (-Y)."""
     out_prefix = Path(out_prefix)
     out_prefix.parent.mkdir(parents=True, exist_ok=True)
@@ -28,6 +29,9 @@ def render(items: list[tuple[trimesh.Trimesh, str]], out_prefix: Path,
         for i, (m, color) in enumerate(items):
             tri = np.asarray(m.vertices, dtype=np.float32)[np.asarray(m.faces)].reshape(-1)
             (td / f"m{i}.bin").write_bytes(tri.astype("<f4").tobytes())
+            if color is None:
+                meshes.append({"file": f"m{i}.bin", "color": "#000000", "fitOnly": True})
+                continue
             c = _PREVIEW_REMAP.get(color.lower(), color)
             meshes.append({"file": f"m{i}.bin", "color": c,
                            "roughness": 0.45 if c != color else 0.6})

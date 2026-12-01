@@ -12,6 +12,7 @@ manual filament swap), with multi-color 3MF files for AMS users too.
 |---|---|
 | `models/name_plaque.py` | Two-color name plaque (bubble outline, raised letters, optional icon + subtitle) and a slotted desk stand |
 | `models/semi_truck.py` | Long-nose semi + 53' dry-van trailer, ~30 cm long. Push-in wheels, working kingpin/fifth wheel |
+| `models/weather_goose.py` | Weather Dress-Up Goose: one-piece goose (~20 cm), grass stand, 12 peg-on clothes, 5 weather cards |
 
 ## Setup (once)
 

@@ -31,7 +31,7 @@ for (const m of scene.meshes) {
   const mat = new THREE.MeshStandardMaterial({color: m.color, roughness: m.roughness ?? 0.6, metalness: m.metalness ?? 0.0});
   const mesh = new THREE.Mesh(g, mat);
   mesh.castShadow = true; mesh.receiveShadow = true;
-  s.add(mesh);
+  if (!m.fitOnly) s.add(mesh);   // fit-only meshes just set the camera framing
   g.computeBoundingBox(); box.union(g.boundingBox);
   const arr = g.attributes.position.array, step = Math.max(1, Math.floor(arr.length / 3 / 40000)) * 3;
   for (let i = 0; i < arr.length; i += step) samples.push(arr[i], arr[i + 1], arr[i + 2]);

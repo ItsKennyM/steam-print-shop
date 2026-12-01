@@ -39,6 +39,9 @@ def extrude(geom: BaseGeometry, height: float, z0: float = 0.0) -> Manifold:
     return to_cross_section(geom).extrude(height).translate((0, 0, z0))
 
 
+_EPS = 0.002  # slices overlap slightly so they fuse without duplicate seams
+
+
 def extrude_chamfered(geom: BaseGeometry, height: float, z0: float = 0.0,
                       chamfer: float = 0.6, step: float = printer.LAYER) -> Manifold:
     """Extrude with a 45-degree-ish top chamfer built from layer-height steps
@@ -50,7 +53,24 @@ def extrude_chamfered(geom: BaseGeometry, height: float, z0: float = 0.0,
         g = geom.buffer(-i * step, join_style="round")
         if g.is_empty:
             break
-        solid = solid + extrude(g, step, z0 + body_h + (i - 1) * step)
+        solid = solid + extrude(g, step + _EPS, z0 + body_h + (i - 1) * step - _EPS)
+    return solid
+
+
+def extrude_rounded(geom: BaseGeometry, height: float, z0: float = 0.0,
+                    radius: float = 2.0, step: float = printer.LAYER) -> Manifold:
+    """Extrude with a rounded (quarter-circle) top edge, like a soft toy or a
+    cookie. Built from layer-height slices, matching how it will print."""
+    n = max(0, int(round(radius / step)))
+    body_h = height - n * step
+    solid = extrude(geom, body_h, z0)
+    for i in range(1, n + 1):
+        h = i * step
+        d = radius - math.sqrt(max(radius ** 2 - h ** 2, 0.0))
+        g = geom.buffer(-d, join_style="round", quad_segs=16) if d > 1e-6 else geom
+        if g.is_empty:
+            break
+        solid = solid + extrude(g, step + _EPS, z0 + body_h + (i - 1) * step - _EPS)
     return solid
 
 
