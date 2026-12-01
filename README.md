@@ -18,6 +18,7 @@ manual filament swap), with multi-color 3MF files for AMS users too.
 | `models/pi_skyline.py` | Pi skyline wall tiles: each building has as many floors as its digit of pi; add tiles to keep going |
 | `models/paper_plane_trophy.py` | Paper Plane Challenge trophies (1st/2nd/3rd): plane on a flight trail, base + plaque |
 | `models/medals.py` | Flat challenge medals with ribbon slot, event icon and curved text; any event/place |
+| `models/trophies.py` | Standing 1st/2nd/3rd trophies for six challenges: stepped podium base, column, 3D topper, plaque |
 | `models/weather_goose.py` | Dress-Up Goose: biggest one-piece goose the P2S can print (~25 cm), grass stand, 31 peg-on clothes for 5 kinds of weather + 7 special days, 12 cards (occasion pieces live in `models/goose_occasions.py`) |
 
 ## Setup (once)

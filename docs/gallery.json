@@ -256,6 +256,59 @@
       ]
     },
     {
+      "id": "challenge-trophies",
+      "title": "STEAM Challenge Trophies",
+      "date": "2026-12-01",
+      "category": "Awards",
+      "made_for": "Top finishers in every lab challenge",
+      "summary": "Standing 1st, 2nd and 3rd place trophies for paper planes, bridge building, egg drop, robotics, science fair and coding.",
+      "story": [
+        "Medals are great, but the students who do the best in a challenge get a trophy to take home. There is one for every challenge: a paper plane on its flight path, a truss bridge on two piers, an egg that just landed on a bullseye with its parachute still open, a robot with its arms up, a bubbling flask, and a laptop with code on the screen.",
+        "You can tell the places apart from across the room, even without color. 1st place stands on a three-step podium with the tallest column, 2nd gets two steps and 3rd gets one. Toppers and plaques are gold, silver or bronze.",
+        "Every piece prints with no supports. Round tops like the bubbles and the robot's antenna have a hidden cone underneath so the printer can build them up layer by layer. The bridge has small corner braces (like real truss bridges) so no gap the printer has to cross is longer than 2 cm."
+      ],
+      "specs": {
+        "Height": "14 to 26 cm",
+        "Events": "6 challenges, 1st to 3rd",
+        "Parts": "Base, column, topper, plaque",
+        "Supports": "None"
+      },
+      "tags": [
+        "awards",
+        "trophies",
+        "competition",
+        "multi-part"
+      ],
+      "status": "designed",
+      "images": [
+        {
+          "caption": "All six 1st place trophies",
+          "kind": "render",
+          "src": "images/challenge-trophies/all-gold.jpg"
+        },
+        {
+          "caption": "Robotics: 2nd, 1st and 3rd. More steps and a taller column for higher places",
+          "kind": "render",
+          "src": "images/challenge-trophies/robotics-podium.jpg"
+        },
+        {
+          "caption": "Egg Drop: the egg lands on the bullseye with its parachute still open",
+          "kind": "render",
+          "src": "images/challenge-trophies/egg-drop.jpg"
+        },
+        {
+          "caption": "Science Fair: a bubbling flask",
+          "kind": "render",
+          "src": "images/challenge-trophies/science-fair.jpg"
+        },
+        {
+          "caption": "How it prints: every part lies flat or stands on its own, no supports",
+          "kind": "render",
+          "src": "images/challenge-trophies/how-it-prints.jpg"
+        }
+      ]
+    },
+    {
       "id": "challenge-medals",
       "title": "STEAM Challenge Medals",
       "date": "2026-12-01",
